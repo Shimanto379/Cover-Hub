@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cover Hub
 
-## Getting Started
+**Create. Customize. Download.**
 
-First, run the development server:
+Cover Hub is a bilingual (English & Bengali) A4 cover page generator tailored for students, researchers, teachers, and professionals in Bangladesh.
+
+## Features
+- **8 Document Generators**: Assignment, Lab Report (with optional Index Page), Project Report, Thesis / Research Paper, Internship Report, Application, Resume Cover Letter, and General / Custom Title Page.
+- **23 Built-in Templates**: Distinct layouts (Classic, Modern, Minimal, Academic, Formal, Professional, Creative) plus black-and-white ink-saving options for every document type.
+- **Live A4 Editor**: Form + Design + Template switching (preserving entered data), undo/redo, zoom, custom fields, field rename/hide, block reordering, overflow detection + Auto-fit, and IndexedDB guest autosave.
+- **True A4 Vector PDF Export**: Powered by `puppeteer-core` + `@sparticuz/chromium` with self-hosted WOFF2 fonts (`Inter`, `Tinos`, `Noto Sans Bengali`, `Noto Serif Bengali`, `Hind Siliguri`) and browser Print fallback.
+- **Supabase Auth, Storage & RLS**: Optional cloud sync, idempotent guest-to-account migration (`(user_id, guest_local_id)`), magic-byte verified logo uploads, and server-verified Admin Dashboard.
+
+## Local Development
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+On Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd run dev`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment Variables
 
-## Learn More
+See `.env.example`:
+- `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon key
+- `SUPABASE_SERVICE_ROLE_KEY` — Server-only service role key (never expose to client)
+- `NEXT_PUBLIC_APP_URL` — Public site URL (e.g. `https://cover-hub.vercel.app`)
+- `CHROMIUM_EXECUTABLE_PATH` — Optional local Chrome/Edge path for local PDF export
 
-To learn more about Next.js, take a look at the following resources:
+## Database Setup & Migrations
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run the SQL files in `supabase/migrations/` in order in your Supabase SQL Editor or via Supabase CLI:
+1. `supabase/migrations/0001_initial_schema.sql`
+2. `supabase/migrations/0002_rls_policies.sql`
+3. `supabase/migrations/0003_storage_buckets.sql`
+4. `supabase/seed.sql`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Creating the First Admin
+After registering a user in Supabase Auth, promote them to admin via SQL Editor:
+```sql
+UPDATE public.profiles SET role = 'admin' WHERE user_id = '<USER_UUID>';
+```
 
-## Deploy on Vercel
+## Testing & Verification
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm test          # Vitest unit tests
+npx tsc --noEmit  # TypeScript strict check
+npm run lint      # ESLint
+npm run build     # Production Next.js build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment on Vercel
+
+1. Push the repository to GitHub/GitLab/Bitbucket (ensure `package-lock.json` is committed).
+2. Import the project in Vercel and configure the environment variables above.
+3. Add your Vercel deployment URL to Supabase Authentication **Redirect URLs** (`https://your-domain.vercel.app/auth/callback`).
+4. Deploy. `/api/pdf` uses `@sparticuz/chromium` automatically on Linux serverless functions.
+
+## Backups
+Use Supabase automated daily database backups (or `pg_dump` via Supabase CLI) and export Storage `logos` bucket objects periodically.

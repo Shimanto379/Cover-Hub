@@ -1,26 +1,124 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --border: #e4e4e7;
+  --primary: #1e3a8a;
+  --primary-foreground: #ffffff;
+  --secondary: #2563eb;
+  --secondary-foreground: #ffffff;
+  --accent: #eff6ff;
+  --accent-foreground: #1e3a8a;
+  --ring: #1e3a8a;
+}
+
+.dark {
+  --background: #0c0d10;
+  --foreground: #f4f4f5;
+  --card: #13151a;
+  --card-foreground: #f4f4f5;
+  --muted: #1c1f26;
+  --muted-foreground: #a1a1aa;
+  --border: #262932;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #60a5fa;
+  --secondary-foreground: #09090b;
+  --accent: #172554;
+  --accent-foreground: #dbeafe;
+  --ring: #60a5fa;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-inter), var(--font-noto-sans-bengali), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), var(--font-noto-sans-bengali), system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle drafting-table dot grid for the A4 preview canvas */
+.drafting-canvas {
+  background-color: #f1f2f4;
+  background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .drafting-canvas {
+  background-color: #090a0d;
+  background-image: radial-gradient(#27272a 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Very soft square grid background for the homepage */
+.soft-grid-bg {
+  background-color: #fafafa;
+  background-image:
+    linear-gradient(to right, rgba(228, 228, 231, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(228, 228, 231, 0.45) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .soft-grid-bg {
+  background-color: #0c0d10;
+  background-image:
+    linear-gradient(to right, rgba(38, 41, 50, 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 41, 50, 0.5) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* WCAG 2.1 AA keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The A4 paper surface ALWAYS stays white, even in dark mode */
+.a4-paper {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  color-scheme: light;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
 }
